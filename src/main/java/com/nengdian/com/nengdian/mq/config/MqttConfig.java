@@ -48,7 +48,7 @@ public class MqttConfig {
         mqttConnectOptions.setAutomaticReconnect(false);      // 启用自动重连
         mqttConnectOptions.setMaxReconnectDelay(30000);     // 最大重连延迟30秒
         mqttConnectOptions.setConnectionTimeout(60);        // 连接超时30秒
-        mqttConnectOptions.setCleanSession(true);          // 保持会话状态
+        mqttConnectOptions.setCleanSession(false);          // false:保持会话状态
         mqttConnectOptions.setMaxInflight(10); // 调整并发消息数量
         return mqttConnectOptions;
     }
@@ -92,7 +92,7 @@ public class MqttConfig {
         String clientId = "stable-client-" + System.currentTimeMillis();
         MqttPahoMessageDrivenChannelAdapter adapter =
                 new MqttPahoMessageDrivenChannelAdapter(
-                        clientId,
+                        inClientId,
                         mqttClientFactory,
                         "+/service/post"); // 订阅主题通配符 +来表示单一层级。#：多层级
         adapter.setCompletionTimeout(10000);//设置完成超时为10秒
@@ -100,7 +100,7 @@ public class MqttConfig {
         DefaultPahoMessageConverter converter = new DefaultPahoMessageConverter();
         converter.setPayloadAsBytes(false);
         adapter.setConverter(converter);
-        adapter.setQos(2); //消息正好送达一次，无重复
+        adapter.setQos(0); //0:最多收到1次；1：至少收到1次；2：保证只收到1次
         adapter.setOutputChannel(mqttInputChannel());
         adapter.setAutoStartup(true);
         adapter.setRecoveryInterval(5000); // 重连间隔5s
